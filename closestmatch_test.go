@@ -197,3 +197,19 @@ func TestSaveLoad(t *testing.T) {
 		t.Errorf("Differing answers: '%s' '%s'", answer1, answer2)
 	}
 }
+
+func TestAccuracyMutatingLettersSingleCandidate(t *testing.T) {
+	cm := New([]string{"Rose Villa"}, []int{2, 3, 4})
+	if got := cm.AccuracyMutatingLetters(); got != 100 {
+		t.Errorf("accuracy = %v, want 100", got)
+	}
+}
+
+func TestAccuracyMutatingLettersNoLetters(t *testing.T) {
+	for _, words := range [][]string{nil, {""}} {
+		cm := New(words, []int{2})
+		if got := cm.AccuracyMutatingLetters(); got != 0 {
+			t.Errorf("accuracy for %q = %v, want 0", words, got)
+		}
+	}
+}

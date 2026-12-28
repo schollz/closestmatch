@@ -299,22 +299,22 @@ func (cm *ClosestMatch) AccuracyMutatingLetters() float64 {
 	percentCorrect := 0.0
 	numTrials := 0.0
 
-	for wordTrials := 0; wordTrials < 200; wordTrials++ {
-
-		var testString, originalTestString string
-		cm.mux.Lock()
-		testStringNum := rand.Intn(len(cm.ID))
-		i := 0
-		for id := range cm.ID {
-			i++
-			if i != testStringNum {
-				continue
-			}
-			originalTestString = cm.ID[id].Key
-			break
+	// Only non-empty keys have a letter to replace or delete.
+	cm.mux.Lock()
+	candidates := make([]string, 0, len(cm.ID))
+	for _, info := range cm.ID {
+		if info.Key != "" {
+			candidates = append(candidates, info.Key)
 		}
-		cm.mux.Unlock()
-		testString = originalTestString
+	}
+	cm.mux.Unlock()
+	if len(candidates) == 0 {
+		return 0
+	}
+
+	for wordTrials := 0; wordTrials < 200; wordTrials++ {
+		originalTestString := candidates[rand.Intn(len(candidates))]
+		testString := originalTestString
 
 		// letters to replace with
 		letters := "abcdefghijklmnopqrstuvwxyz"
