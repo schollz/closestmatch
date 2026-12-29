@@ -180,7 +180,12 @@ func rankByWordCount(wordFrequencies map[string]int) PairList {
 		pl[i] = Pair{k, v}
 		i++
 	}
-	sort.Sort(sort.Reverse(pl))
+	sort.Slice(pl, func(i, j int) bool {
+		if pl[i].Value == pl[j].Value {
+			return pl[i].Key < pl[j].Key
+		}
+		return pl[i].Value > pl[j].Value
+	})
 	return pl
 }
 
